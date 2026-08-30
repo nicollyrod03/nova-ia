@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nova — Minha IA</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial;background:#0b0d12;color:#f4f5f7;height:100vh;display:flex}
+.app{width:100%;display:flex}.side{width:250px;background:#10131a;border-right:1px solid #252a35;padding:18px;display:flex;flex-direction:column}
+.logo{font-size:22px;font-weight:800;margin-bottom:24px}.new{border:1px solid #303644;background:#171b24;color:white;border-radius:12px;padding:12px;cursor:pointer}.hint{margin-top:auto;color:#7f8796;font-size:12px;line-height:1.5}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}.top{height:62px;border-bottom:1px solid #252a35;display:flex;align-items:center;padding:0 22px;font-weight:700}.top span{color:#8c95a5;margin-left:8px;font-weight:500}
+.chat{flex:1;overflow:auto;padding:32px 18px}.wrap{max-width:820px;margin:auto}.welcome{text-align:center;margin:12vh auto 30px}.welcome h1{font-size:38px;margin:0 0 10px}.welcome p{color:#929aaa}.msg{display:flex;gap:12px;margin:20px 0;line-height:1.6}.avatar{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#252b38;flex:none;font-size:15px}.bubble{max-width:calc(100% - 48px);white-space:pre-wrap}.user .bubble{background:#1b2230;padding:11px 14px;border-radius:15px}.composer{padding:14px 18px 22px}.form{max-width:820px;margin:auto;display:flex;gap:8px;background:#151923;border:1px solid #303644;border-radius:16px;padding:8px}.form input{flex:1;background:transparent;border:0;outline:0;color:white;padding:11px;font-size:15px}.send{border:0;border-radius:11px;background:#fff;color:#111;padding:0 16px;font-weight:700;cursor:pointer}.status{font-size:11px;color:#697181;text-align:center;margin-top:8px}
+@media(max-width:700px){.side{display:none}.welcome h1{font-size:30px}.chat{padding:20px 12px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <div class="logo">✦ Nova</div>
+  <button class="new" onclick="newChat()">＋ Nova conversa</button>
+  <div class="hint">Protótipo de uma IA própria.<br>As respostas desta versão são locais e não usam uma API externa.</div>
+</aside>
+<main class="main">
+  <header class="top">Nova <span>• IA experimental</span></header>
+  <section class="chat" id="chat"><div class="wrap" id="messages">
+    <div class="welcome" id="welcome"><h1>Olá! 👋</h1><p>Eu sou a Nova. Pergunte qualquer coisa para começar.</p></div>
+  </div></section>
+  <footer class="composer">
+    <form class="form" onsubmit="send(event)">
+      <input id="input" autocomplete="off" placeholder="Digite sua mensagem..." />
+      <button class="send">Enviar</button>
+    </form>
+    <div class="status">Para respostas de um modelo de linguagem real, conecte uma API no servidor.</div>
+  </footer>
+</main>
+</div>
+<script>
+const messages=document.getElementById('messages');
+const input=document.getElementById('input');
+function add(role,text){
+  document.getElementById('welcome')?.remove();
+  const el=document.createElement('div'); el.className='msg '+role;
+  el.innerHTML='<div class="avatar">'+(role==='user'?'Você':'✦')+'</div><div class="bubble"></div>';
+  el.querySelector('.bubble').textContent=text; messages.appendChild(el);
+  document.getElementById('chat').scrollTop=999999;
+}
+function answer(t){
+  const s=t.toLowerCase();
+  if(/^(oi|olá|ola|hey|eai|e aí)/.test(s)) return 'Olá! 😊 Eu sou a Nova. Como posso ajudar?';
+  if(s.includes('seu nome')) return 'Meu nome é Nova. Fui criada como uma demonstração de uma IA própria.';
+  if(s.includes('quem é você')||s.includes('quem voce')) return 'Sou a Nova, uma assistente experimental. Nesta versão eu funciono diretamente no navegador.';
+  if(s.includes('obrigad')) return 'Por nada! ✨';
+  if(s.includes('hora')) return 'Eu consigo usar o relógio do seu navegador: agora são '+new Date().toLocaleTimeString('pt-BR')+'.';
+  if(s.includes('data')) return 'Hoje é '+new Date().toLocaleDateString('pt-BR')+'.';
+  return 'Entendi! Nesta versão de demonstração ainda não tenho um modelo de linguagem conectado. Posso, porém, receber uma API no backend para passar a gerar respostas de verdade.';
+}
+function send(e){
+  e.preventDefault(); const t=input.value.trim(); if(!t)return;
+  add('user',t); input.value='';
+  setTimeout(()=>add('bot',answer(t)),350);
+}
+function newChat(){messages.innerHTML='<div class="welcome" id="welcome"><h1>Olá! 👋</h1><p>Eu sou a Nova. Pergunte qualquer coisa para começar.</p></div>';input.focus();}
+input.focus();
+</script>
+</body>
+</html>
